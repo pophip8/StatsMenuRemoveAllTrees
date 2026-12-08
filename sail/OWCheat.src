@@ -1,0 +1,106 @@
+// Native SGUI custom commands. No changes are accepted in multiplayer.
+Function CheatMenuPeople;
+begin
+    result := FilterAllUnits([[f_type, unit_human], [f_alive]]);
+end;
+
+Function CheatMenuRead(unitId, statId);
+begin
+    result := -1;
+    case statId of
+        1: result := GetSkill([unitId], skill_combat);
+        2: result := GetSkill([unitId], skill_engineering);
+        3: result := GetSkill([unitId], skill_mechanical);
+        4: result := GetSkill([unitId], skill_scientistic);
+        5: result := GetLives([unitId]);
+        6: result := GetAttr([unitId], attr_stamina);
+        7: result := GetAttr([unitId], attr_speed);
+    end;
+end;
+
+Function CheatMenuSend(sequence);
+var person;
+begin
+    for person in CheatMenuPeople do
+    begin
+        ToLua('if OWCheatMenu then OWCheatMenu.receive(' &
+            sequence & ',' & person & ',' & GetSide(person) & ',' &
+            CheatMenuRead(person, 1) & ',' &
+            CheatMenuRead(person, 2) & ',' & CheatMenuRead(person, 3) & ',' &
+            CheatMenuRead(person, 4) & ',' & CheatMenuRead(person, 5) & ',' &
+            CheatMenuRead(person, 6) & ',' & CheatMenuRead(person, 7) & ') end');
+    end;
+    ToLua('if OWCheatMenu then OWCheatMenu.complete(' & sequence & ') end');
+end;
+
+Function CheatMenuWrite(sequence, unitId, statId, value);
+var person, living, confirmed;
+begin
+    living := false;
+    confirmed := -1;
+    for person in CheatMenuPeople do
+        if person = unitId then living := true;
+
+    if living then
+    begin
+        if (statId >= 1) and (statId <= 4) and (value >= 0) and (value <= 10) then
+        begin
+            confirmed := CheatMenuRead(unitId, statId);
+            if confirmed <> value then
+            begin
+                case statId of
+                    1: SetSkill([unitId], skill_combat, value);
+                    2: SetSkill([unitId], skill_engineering, value);
+                    3: SetSkill([unitId], skill_mechanical, value);
+                    4: SetSkill([unitId], skill_scientistic, value);
+                end;
+                confirmed := CheatMenuRead(unitId, statId);
+            end;
+        end;
+        if (statId = 5) and (value >= 1) and (value <= 1000) then
+        begin
+            SetLives([unitId], value);
+            confirmed := GetLives([unitId]);
+        end;
+        if (statId >= 6) and (statId <= 7) and (value >= 1) and (value <= 20) then
+        begin
+            if statId = 6 then SetAttr([unitId], attr_stamina, value)
+            else SetAttr([unitId], attr_speed, value);
+            confirmed := CheatMenuRead(unitId, statId);
+        end;
+    end;
+    ToLua('if OWCheatMenu then OWCheatMenu.saved(' & sequence & ',' & confirmed & ') end');
+end;
+
+// Removes every destroyable environment object (trees) from the map.
+// Stones are not destroyable and are kept. The map is rebuilt once at the end.
+Function CheatRemoveTrees(sequence);
+var x, y, count, px, py;
+begin
+    count := 0;
+    px := -1;
+    py := -1;
+    for x := 0 to 255 do
+        for y := 0 to 255 do
+            if ValidHex(x, y) then
+                if IsEnvironment(x, y) then
+                    if IsEnvironmentDestroyable(x, y) then
+                    begin
+                        if px >= 0 then RemoveEnvironmentWithoutRebuild(px, py);
+                        px := x;
+                        py := y;
+                        count := count + 1;
+                    end;
+    if px >= 0 then RemoveEnvironment(px, py);
+    ToLua('if OWCheatMenu then OWCheatMenu.treesRemoved(' & sequence & ',' & count & ') end');
+end;
+
+On CustomCommand(sender, commandId, param1, param2, param3, param4) do
+begin
+    if not multiplayer then
+    begin
+        if commandId = 47110 then CheatMenuSend(param1);
+        if commandId = 47111 then CheatMenuWrite(param1, param2, param3, param4);
+        if commandId = 47112 then CheatRemoveTrees(param1);
+    end;
+end;
