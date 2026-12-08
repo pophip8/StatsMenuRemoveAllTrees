@@ -1,5 +1,7 @@
 # StatsMenu+RemoveAllTrees
 
+<p align="center"><img src="docs/logo.png" alt="StatsMenu+RemoveAllTrees" width="256"></p>
+
 [English](README.md) · [Français](README.fr.md) · **Русский**
 
 Мод для одиночной игры **Original War** (версия 3.0.15.360 или новее, сборка OpenGL/SGUI). Работает в американской и русской кампаниях.
@@ -25,7 +27,7 @@
 
 ### Steam Workshop
 
-Подпишитесь на мод в Мастерской, затем выберите **StatsMenu+RemoveAllTrees** в списке модов игры.
+Подпишитесь на мод в [Мастерской Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3853080267), затем выберите **StatsMenu+RemoveAllTrees** в списке модов игры.
 
 ### Вручную
 

@@ -1,5 +1,7 @@
 # StatsMenu+RemoveAllTrees
 
+<p align="center"><img src="docs/logo.png" alt="StatsMenu+RemoveAllTrees" width="256"></p>
+
 [English](README.md) · **Français** · [Русский](README.ru.md)
 
 Mod solo pour **Original War** (version 3.0.15.360 ou plus, rendu OpenGL/SGUI). Il fonctionne dans les campagnes américaine et russe.
@@ -22,7 +24,7 @@ Les commandes sont refusées en multijoueur.
 
 ### Workshop Steam
 
-S'abonner au mod sur le Workshop, puis choisir **StatsMenu+RemoveAllTrees** dans la liste des mods du jeu.
+S'abonner au mod sur le [Workshop Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3853080267), puis choisir **StatsMenu+RemoveAllTrees** dans la liste des mods du jeu.
 
 ### Manuelle
 
